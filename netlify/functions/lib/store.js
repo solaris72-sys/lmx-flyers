@@ -2,13 +2,14 @@ import { getStore } from "@netlify/blobs";
 
 const BATCHES_KEY = "batches.json";
 
+// Strong consistency so a batch or scan is readable the moment it's saved
 function batchesStore() {
-  return getStore("batches");
+  return getStore({ name: "batches", consistency: "strong" });
 }
 
 // One blob per scan, so two scans at the same moment can't overwrite each other
 function scansStore() {
-  return getStore("scans");
+  return getStore({ name: "scans", consistency: "strong" });
 }
 
 export async function listBatches() {
