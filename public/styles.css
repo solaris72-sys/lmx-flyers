@@ -93,6 +93,8 @@ a { color: var(--accent); }
   border-bottom: 3px solid var(--accent);
 }
 .totals { color: var(--mid-brown); flex: 1; }
+.email-status { font-size: 14px; color: var(--mid-brown); }
+.email-status.error { color: var(--error); margin: 0; min-height: 0; }
 
 .map-wrap { padding: 16px 24px 0; }
 #map {

@@ -24,7 +24,7 @@
     return fetch('/api/' + path, options).then(function (res) {
       if (res.status === 401) { showLogin(); throw new Error('Unauthorized'); }
       return res.json().then(function (data) {
-        if (!res.ok) throw new Error(data.error || 'Something went wrong');
+        if (!res.ok) throw new Error(data.error || data.reason || 'Something went wrong');
         return data;
       });
     });
@@ -88,6 +88,18 @@
 
   $('logout').addEventListener('click', function () {
     api('auth-logout', { method: 'POST' }).catch(function () {}).then(showLogin);
+  });
+
+  $('send-summary').addEventListener('click', function () {
+    var btn = $('send-summary');
+    var status = $('email-status');
+    btn.disabled = true;
+    status.classList.remove('error');
+    status.textContent = 'Sending...';
+    api('send-summary', { method: 'POST' })
+      .then(function () { status.textContent = 'Sent to your email'; })
+      .catch(function (err) { status.classList.add('error'); status.textContent = err.message; })
+      .then(function () { btn.disabled = false; });
   });
 
   // ---------- Map ----------
