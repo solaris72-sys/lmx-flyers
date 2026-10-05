@@ -106,13 +106,14 @@
     font-weight: 400;
     font-size: 17pt;
     color: var(--mid-brown);
+    margin-bottom: 0.2in;
   }
 
   /* ---------- Photos ---------- */
   .photos {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 2.62in 2.62in;
+    grid-template-rows: 2.5in 2.5in;
     gap: 0.12in;
   }
   .photos img {
@@ -182,6 +183,57 @@
     color: #a9a29a;
     letter-spacing: 0.05em;
   }
+
+  /* ---------- Pull-tab version (?tabs=1) ---------- */
+  .tabs { display: none; }
+  body.with-tabs .sheet { padding-bottom: 0; }
+  body.with-tabs .content { height: 8.55in; margin-bottom: 0.2in; }
+  body.with-tabs .photos { grid-template-rows: 1.85in 1.85in; }
+  body.with-tabs .makes { font-size: 19pt; line-height: 1.35; }
+  body.with-tabs .footer { padding-top: 0.14in; }
+  body.with-tabs .cta { font-size: 21pt; }
+  body.with-tabs .qr { width: 1.05in; height: 1.05in; }
+  body.with-tabs .lockup-name { font-size: 42pt; }
+  body.with-tabs .contact-phone { font-size: 26pt; }
+  body.with-tabs .header-rule { height: 0.95in; }
+  body.with-tabs .intro { margin-bottom: 0.12in; }
+  body.with-tabs .tabs {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    height: 1.75in;
+    border-top: 0.75pt dashed var(--mid-brown);
+    margin: 0 -0.5in;
+    padding: 0 0.5in;
+  }
+  .tab {
+    border-left: 0.75pt dashed var(--mid-brown);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tab:last-child { border-right: 0.75pt dashed var(--mid-brown); }
+  .tab-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tab-name {
+    font-family: 'Pinyon Script', cursive;
+    font-size: 15pt;
+    line-height: 1.1;
+    color: var(--dark-brown);
+  }
+  .tab-phone {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 11pt;
+    color: var(--dark-brown);
+  }
+  .tab-url {
+    font-family: 'Spectral', serif;
+    font-size: 8.5pt;
+    color: var(--accent);
+  }
 </style>
 </head>
 <body>
@@ -203,7 +255,7 @@
         </div>
       </header>
 
-      <p class="intro">Custom furniture, designed and built by hand.</p>
+      <p class="intro" id="tagline">Custom furniture, designed and built by hand.</p>
 
       <section class="photos">
         <img src="img/kumiko.jpg" alt="Kumiko cabinet corner with brass hinge" style="object-position: 50% 38%">
@@ -231,6 +283,7 @@
 
       <div class="bar"></div>
     </div>
+    <div class="tabs" id="tabs"></div>
   </div>
 
 <script>
@@ -244,6 +297,32 @@
   qr.make();
   document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   document.getElementById('batch-code').textContent = code;
+
+  // ?tag=<n> picks a tagline; 0 is the original
+  const taglines = [
+    'Custom furniture, designed and built by hand.',
+    'Heirloom furniture, made by hand in Richmond.',
+    'Furniture made to be handed down.',
+    'Designed for your home. Built to last generations.',
+    'Solid wood, fine joinery, made for the way you live.',
+    'One maker, one piece at a time, built by hand.',
+  ];
+  const tag = taglines[Number(params.get('tag'))];
+  if (tag) document.getElementById('tagline').textContent = tag;
+
+  // ?tabs=1 adds tear-off tabs with phone and website along the bottom
+  if (params.get('tabs') === '1') {
+    document.body.classList.add('with-tabs');
+    // the tabs sit outside .content, so it can't be :last-child; hide the bottom bar explicitly
+    const bars = document.querySelectorAll('.bar');
+    bars[bars.length - 1].style.display = 'none';
+    const tab = '<div class="tab"><div class="tab-text">' +
+      '<div class="tab-name">Lamoureaux</div>' +
+      '<div class="tab-phone">916-996-1697</div>' +
+      '<div class="tab-url">lmxfurniture.com</div>' +
+      '</div></div>';
+    document.getElementById('tabs').innerHTML = tab.repeat(8);
+  }
 </script>
 </body>
 </html>
