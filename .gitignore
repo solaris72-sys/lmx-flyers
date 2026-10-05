@@ -2,3 +2,4 @@ node_modules/
 .netlify/
 previews/flyer-draft*.pdf
 .env
+Flyer Runs/
