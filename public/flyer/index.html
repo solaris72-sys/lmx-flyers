@@ -39,6 +39,29 @@
   @media print {
     html, body { background: #fff; }
     .sheet { margin: 0; box-shadow: none; }
+    .print-bar { display: none !important; }
+    .sheet { zoom: 1 !important; }
+  }
+  .print-bar[hidden] { display: none; }
+
+  /* On-screen print button (never printed); shown when opened from the dashboard */
+  .print-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    background: rgba(233, 230, 223, 0.92);
+  }
+  .print-bar button {
+    font: 500 17px 'Spectral', serif;
+    color: var(--cream);
+    background: var(--dark-brown);
+    border: 0;
+    border-radius: 4px;
+    padding: 10px 22px;
+    cursor: pointer;
   }
 
   .content {
@@ -241,6 +264,9 @@
 </style>
 </head>
 <body>
+  <div class="print-bar" id="print-bar" hidden>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
   <div class="sheet">
     <div class="content">
       <div class="bar"></div>
@@ -301,6 +327,21 @@
   qr.make();
   document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   document.getElementById('batch-code').textContent = code;
+
+  // Shrink the letter-size sheet to fit a phone screen (on screen only; print is full size)
+  function fitToScreen() {
+    const sheetPx = 8.5 * 96 + 24;
+    document.querySelector('.sheet').style.zoom = innerWidth < sheetPx ? innerWidth / sheetPx : '';
+  }
+  fitToScreen();
+  addEventListener('resize', fitToScreen);
+
+  // ?n=<batch name>: names the saved PDF after the batch and shows the print button
+  const name = params.get('n');
+  if (name) {
+    document.title = name + (params.get('tabs') === '1' ? ' (tabs)' : '');
+    document.getElementById('print-bar').hidden = false;
+  }
 
   // ?tabs=1 adds tear-off tabs with phone and website along the bottom
   if (params.get('tabs') === '1') {

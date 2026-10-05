@@ -56,9 +56,10 @@
     return scans.filter(function (s) { return s.code === code; });
   }
 
-  function flyerLink(code, tabs) {
-    var scanUrl = location.origin + '/s/' + code;
-    return 'flyer/?u=' + encodeURIComponent(scanUrl) + '&c=' + code + (tabs ? '&tabs=1' : '');
+  function flyerLink(batch, tabs) {
+    var scanUrl = location.origin + '/s/' + batch.code;
+    return 'flyer/?u=' + encodeURIComponent(scanUrl) + '&c=' + batch.code +
+      '&n=' + encodeURIComponent(batch.name) + (tabs ? '&tabs=1' : '');
   }
 
   // ---------- Auth ----------
@@ -246,8 +247,8 @@
         '<div class="batch-meta">' + escapeHtml(meta) + '</div>' +
         (b.notes ? '<div class="batch-meta">' + escapeHtml(b.notes) + '</div>' : '') +
         '<div class="batch-actions">' +
-          '<a class="small" href="' + flyerLink(b.code) + '" target="_blank">Print flyer</a>' +
-          '<a class="small" href="' + flyerLink(b.code, true) + '" target="_blank">Print with tabs</a>' +
+          '<a class="small" href="' + flyerLink(b) + '" target="_blank">Print flyer</a>' +
+          '<a class="small" href="' + flyerLink(b, true) + '" target="_blank">Print with tabs</a>' +
           (b.lat != null ? '<a class="small" href="' + googleMapsLink(b.lat, b.lng) + '" target="_blank" rel="noopener">Google Maps</a>' : '') +
           '<button class="small" data-pin="' + escapeHtml(b.code) + '">' + (b.lat == null ? 'Set pin' : 'Move pin') + '</button>' +
           '<button class="small danger" data-delete="' + escapeHtml(b.code) + '">Delete</button>' +
