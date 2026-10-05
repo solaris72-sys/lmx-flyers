@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamoureaux Flyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Libre+Caslon+Display&family=Spectral:wght@400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400;1,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  /* Same palette as the business card / lmxfurniture.com */
+  :root {
+    --cream: #F8F6F1;
+    --dark-brown: #3D2009;
+    --mid-brown: #7B4F2E;
+    --accent: #A0673A;
+    --gold: #C49A6C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* US Letter, printed on a home/office printer: no bleed, content kept 0.5in from the edge */
+  @page { size: 8.5in 11in; margin: 0; }
+  html, body { background: #e9e6df; }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet {
+    width: 8.5in;
+    height: 11in;
+    margin: 0.3in auto;
+    background: #fff;
+    padding: 0.5in;
+    box-shadow: 0 2px 18px rgba(0,0,0,0.15);
+  }
+  @media print {
+    html, body { background: #fff; }
+    .sheet { margin: 0; box-shadow: none; }
+  }
+
+  .content {
+    height: 10in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bar { height: 4pt; background: var(--accent); }
+
+  /* ---------- Header: lockup | rule | contact (from the magazine ad) ---------- */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.35in;
+  }
+  .lockup { text-align: center; }
+  .lockup-name {
+    font-family: 'Pinyon Script', cursive;
+    font-size: 52pt;
+    line-height: 1;
+    color: var(--dark-brown);
+  }
+  .lockup-rule {
+    width: 1.1in;
+    height: 0.75pt;
+    background: var(--gold);
+    margin: 0.12in auto 0.1in;
+  }
+  .lockup-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 11pt;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--mid-brown);
+  }
+  .header-rule {
+    width: 1pt;
+    height: 1.25in;
+    background: var(--gold);
+  }
+  .contact { text-align: center; }
+  .contact-phone {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 30pt;
+    color: var(--dark-brown);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.08in;
+  }
+  .contact-line {
+    font-family: 'Spectral', serif;
+    font-size: 12.5pt;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+
+  .intro {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 17pt;
+    color: var(--mid-brown);
+  }
+
+  /* ---------- Photos ---------- */
+  .photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 2.45in 2.45in;
+    gap: 0.12in;
+  }
+  .photos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ---------- What I build (from the magazine ad) ---------- */
+  .makes {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 22pt;
+    line-height: 1.45;
+    color: var(--dark-brown);
+  }
+  .makes .dot {
+    color: var(--gold);
+    font-style: normal;
+    margin: 0 0.16in;
+  }
+
+  /* ---------- Footer: call to action + QR ---------- */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3in;
+    border-top: 0.75pt solid var(--gold);
+    padding-top: 0.22in;
+  }
+  .cta {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 25pt;
+    line-height: 1.2;
+    color: var(--dark-brown);
+  }
+  .cta-sub {
+    margin-top: 0.08in;
+    font-family: 'Spectral', serif;
+    font-size: 11pt;
+    color: var(--mid-brown);
+    letter-spacing: 0.02em;
+  }
+  .qr-block { text-align: center; flex-shrink: 0; }
+  .qr { width: 1.3in; height: 1.3in; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qr svg path { fill: var(--dark-brown); }
+  .qr-label {
+    margin-top: 0.06in;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8.5pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mid-brown);
+  }
+  /* Tiny batch code so a flyer can be matched to its batch later */
+  .batch-code {
+    margin-top: 0.02in;
+    font-family: 'Spectral', serif;
+    font-size: 6.5pt;
+    color: #a9a29a;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="content">
+      <div class="bar"></div>
+
+      <header class="header">
+        <div class="lockup">
+          <div class="lockup-name">Lamoureaux</div>
+          <div class="lockup-rule"></div>
+          <div class="lockup-sub">Furniture &amp; Design</div>
+        </div>
+        <div class="header-rule"></div>
+        <div class="contact">
+          <div class="contact-phone">916-996-1697</div>
+          <div class="contact-line">t.lamoureaux@proton.me</div>
+          <div class="contact-line">lmxfurniture.com</div>
+        </div>
+      </header>
+
+      <p class="intro">Custom furniture, designed and built by hand.</p>
+
+      <section class="photos">
+        <img src="img/kumiko.jpg" alt="Kumiko cabinet door panels">
+        <img src="img/trestle.jpg" alt="Trestle dining table base" style="object-position: 50% 60%">
+        <img src="img/bench.jpg" alt="Wisteria Bench arm joinery" style="object-position: 50% 40%">
+        <img src="img/entry-bench.jpg" alt="Entryway bench joinery detail">
+      </section>
+
+      <div class="makes">
+        Dining Tables<span class="dot">&bull;</span>Chairs<span class="dot">&bull;</span>Cabinetry<br>
+        Built-Ins<span class="dot">&bull;</span>Doors<span class="dot">&bull;</span>Bed Frames
+      </div>
+
+      <footer class="footer">
+        <div>
+          <div class="cta">Call today for a design consultation.</div>
+          <div class="cta-sub">Or scan to see more work at lmxfurniture.com</div>
+        </div>
+        <div class="qr-block">
+          <div class="qr" id="qr"></div>
+          <div class="qr-label">Scan to see more</div>
+          <div class="batch-code" id="batch-code"></div>
+        </div>
+      </footer>
+
+      <div class="bar"></div>
+    </div>
+  </div>
+
+<script>
+  // ?u=<url to encode>&c=<batch code>. The tracking app fills these in per batch.
+  const params = new URLSearchParams(location.search);
+  const url = params.get('u') || 'https://lmxfurniture.com';
+  const code = params.get('c') || '';
+
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  document.getElementById('batch-code').textContent = code;
+</script>
+</body>
+</html>
