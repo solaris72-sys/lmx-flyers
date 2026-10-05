@@ -1,0 +1,13 @@
+{
+  "name": "lmx-flyers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Woodworking flyer with per-batch QR codes, scan tracking, and a daily scan email",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.7.9"
+  }
+}

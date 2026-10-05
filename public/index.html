@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyer Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Login -->
+  <main id="login" class="login" hidden>
+    <h1>Flyer Tracker</h1>
+    <form id="login-form">
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Unlock</button>
+      <p class="error" id="login-error"></p>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <h1>Flyer Tracker</h1>
+      <div class="totals" id="totals"></div>
+      <button class="link" id="logout">Log out</button>
+    </header>
+
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="dot batch"></i>Where a batch was posted</span>
+        <span><i class="dot scan"></i>Approximate scan location</span>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>New batch</h2>
+        <p class="hint">One batch per print run. Each batch gets its own QR code, so you can see which spots get scans.</p>
+        <form id="batch-form">
+          <label>Name <input name="name" placeholder="e.g. Point Richmond coffee shops" required></label>
+          <div class="row">
+            <label>Date posted <input type="date" name="postedOn"></label>
+            <label>Flyers <input type="number" name="flyers" min="1" value="10"></label>
+          </div>
+          <label>Notes <input name="notes" placeholder="Optional, e.g. which boards"></label>
+          <div class="pin-row">
+            <span id="pin-status">Location: click the map to drop a pin</span>
+            <button type="button" class="small" id="use-location">Use my location</button>
+          </div>
+          <div class="search-row">
+            <input id="place-search" placeholder="Or search a place or address">
+            <button type="button" class="small" id="search-btn">Find</button>
+          </div>
+          <button type="submit">Create batch</button>
+          <p class="error" id="batch-error"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Batches</h2>
+        <div id="batches"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Recent scans</h2>
+      <p class="hint">Locations come from the phone's internet connection, so they're usually right to the city but not the street.</p>
+      <div id="scans"></div>
+    </section>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

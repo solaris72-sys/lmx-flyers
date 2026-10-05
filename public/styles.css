@@ -1,0 +1,186 @@
+/* Same palette as the flyer / lmxfurniture.com */
+:root {
+  --cream: #F8F6F1;
+  --dark-brown: #3D2009;
+  --mid-brown: #7B4F2E;
+  --accent: #A0673A;
+  --gold: #C49A6C;
+  --line: #E4DCCD;
+  --error: #A3321F;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--dark-brown);
+  font-family: 'Spectral', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1, h2 {
+  font-family: 'Libre Caslon Display', Georgia, serif;
+  font-weight: 400;
+  margin: 0;
+}
+h1 { font-size: 28px; }
+h2 { font-size: 22px; margin-bottom: 6px; }
+
+[hidden] { display: none !important; }
+
+input, button {
+  font: inherit;
+  color: inherit;
+}
+input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+input:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+
+button {
+  background: var(--dark-brown);
+  color: var(--cream);
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+button:hover { background: var(--mid-brown); }
+button.small {
+  padding: 5px 10px;
+  font-size: 14px;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--gold);
+  white-space: nowrap;
+}
+button.small:hover { background: #fff; }
+button.link {
+  background: none;
+  color: var(--accent);
+  padding: 0;
+  text-decoration: underline;
+}
+
+a { color: var(--accent); }
+
+.error { color: var(--error); min-height: 1.2em; margin: 6px 0 0; font-size: 14px; }
+.hint { color: var(--mid-brown); font-size: 14px; margin: 0 0 12px; }
+.empty { color: var(--mid-brown); font-style: italic; }
+
+/* ---------- Login ---------- */
+.login {
+  max-width: 320px;
+  margin: 18vh auto 0;
+  padding: 0 16px;
+  text-align: center;
+}
+.login form { margin-top: 18px; display: grid; gap: 10px; }
+
+/* ---------- Layout ---------- */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 18px 24px 12px;
+  border-bottom: 3px solid var(--accent);
+}
+.totals { color: var(--mid-brown); flex: 1; }
+
+.map-wrap { padding: 16px 24px 0; }
+#map {
+  height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--mid-brown);
+  margin-top: 6px;
+}
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.dot.batch { background: var(--gold); border: 2px solid var(--dark-brown); }
+.dot.scan { background: var(--accent); opacity: 0.75; }
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 0 8px;
+}
+.panel { padding: 20px 24px; }
+
+#batch-form { display: grid; gap: 10px; }
+#batch-form label { display: grid; gap: 3px; font-size: 14px; color: var(--mid-brown); }
+.row { display: grid; grid-template-columns: 1fr 100px; gap: 10px; }
+.pin-row, .search-row { display: flex; gap: 8px; align-items: center; }
+.pin-row span { flex: 1; font-size: 14px; color: var(--mid-brown); }
+.pin-row span.set { color: var(--dark-brown); }
+
+/* ---------- Batches ---------- */
+.batch {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.batch:first-child { border-top: 0; padding-top: 0; }
+.batch-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.batch-name { font-size: 18px; flex: 1; }
+.batch-code {
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--mid-brown);
+  letter-spacing: 0.08em;
+}
+.batch-count { font-size: 18px; }
+.batch-meta { font-size: 14px; color: var(--mid-brown); }
+.batch-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.batch-actions a.small {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 14px;
+  color: var(--accent);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.batch-actions a.small:hover { background: #fff; }
+button.small.danger { color: var(--error); border-color: #D9B3A8; }
+
+/* ---------- Scans ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--mid-brown);
+  border-bottom: 1px solid var(--gold);
+  padding: 6px 8px 6px 0;
+}
+td { border-bottom: 1px solid var(--line); padding: 7px 8px 7px 0; vertical-align: top; }
+
+@media (max-width: 760px) {
+  .columns { grid-template-columns: 1fr; }
+  .topbar, .map-wrap, .panel { padding-left: 16px; padding-right: 16px; }
+  #map { height: 320px; }
+  .scan-device { display: none; }
+}
