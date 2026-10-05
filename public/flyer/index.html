@@ -57,8 +57,6 @@
     align-items: center;
     gap: 0.35in;
   }
-  /* Breathing room between the header text and the photos */
-  .header + .photos { margin-top: 0.15in; }
   .lockup { text-align: center; }
   .lockup-name {
     font-family: 'Pinyon Script', cursive;
@@ -101,11 +99,25 @@
     color: var(--accent);
   }
 
+  /* ---------- Tagline ---------- */
+  .tagline {
+    text-align: center;
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 44pt;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    font-weight: 400;
+    color: var(--dark-brown);
+    margin: 0.06in 0 0.1in;
+  }
+
   /* ---------- Photos ---------- */
   .photos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 2.45in 2.45in;
+    /* 88% of the full-width frames, scaled in both directions so the crops don't change */
+    grid-template-columns: 3.25in 3.25in;
+    grid-template-rows: 2.158in 2.158in;
+    justify-content: center;
     gap: 0.12in;
   }
   .photos img {
@@ -180,7 +192,7 @@
   .tabs { display: none; }
   body.with-tabs .sheet { padding-bottom: 0; }
   body.with-tabs .content { height: 8.55in; margin-bottom: 0.2in; }
-  body.with-tabs .photos { grid-template-rows: 2.05in 2.05in; }
+  body.with-tabs .photos { grid-template-rows: 1.806in 1.806in; }
   body.with-tabs .makes { font-size: 19pt; line-height: 1.35; }
   body.with-tabs .footer { padding-top: 0.14in; }
   body.with-tabs .cta { font-size: 21pt; }
@@ -188,6 +200,7 @@
   body.with-tabs .lockup-name { font-size: 42pt; }
   body.with-tabs .contact-phone { font-size: 26pt; }
   body.with-tabs .header-rule { height: 0.95in; }
+  body.with-tabs .tagline { font-size: 38pt; }
   body.with-tabs .tabs {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
@@ -245,6 +258,8 @@
           <div class="contact-line">lmxfurniture.com</div>
         </div>
       </header>
+
+      <h1 class="tagline">Bespoke Furniture</h1>
 
       <section class="photos">
         <img src="img/kumiko.jpg" alt="Kumiko cabinet corner with brass hinge" style="object-position: 50% 38%">
