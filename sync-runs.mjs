@@ -1,6 +1,7 @@
 // Saves a print-ready PDF for every batch in the flyer tracker:
 //   Flyer Runs/<batch name>/<batch name>.pdf          (regular)
 //   Flyer Runs/<batch name>/<batch name> (tabs).pdf   (pull tabs)
+// Private lessons batches go in Flyer Runs/Private Lessons/<batch name>/, with no tabs version.
 // Batches that already have a folder are skipped. Run by hand with `node sync-runs.mjs`,
 // or every few minutes by the "LMX Flyer Runs" scheduled task (see install-sync-task.ps1).
 // Needs TRACKER_PASSWORD in .env (the dashboard password).
@@ -66,8 +67,8 @@ async function getBatches(password) {
   throw new Error("Couldn't log in to the tracker");
 }
 
-function renderPdf(code, tabs, outFile) {
-  const url = `${SITE}/flyer/?u=${encodeURIComponent(`${SITE}/s/${code}`)}&c=${code}${tabs ? "&tabs=1" : ""}`;
+function renderPdf(code, tabs, outFile, lessons) {
+  const url = `${SITE}/${lessons ? "lessons-flyer" : "flyer"}/?u=${encodeURIComponent(`${SITE}/s/${code}`)}&c=${code}${tabs ? "&tabs=1" : ""}`;
   const started = Date.now();
   spawnSync(EDGE, [
     "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
@@ -93,15 +94,17 @@ async function main() {
     let name = safeName(batch.name);
     // Two batches with the same name get their code added so neither overwrites the other
     if (names.get(name) > 1) name = `${name} (${batch.code})`;
-    const folder = join(RUNS_DIR, name);
+    const lessons = batch.kind === "lessons";
+    const sub = lessons ? join("Private Lessons", name) : name;
+    const folder = join(RUNS_DIR, sub);
     const regular = join(folder, `${name}.pdf`);
     const withTabs = join(folder, `${name} (tabs).pdf`);
-    if (existsSync(regular) && existsSync(withTabs)) continue;
+    if (existsSync(regular) && (lessons || existsSync(withTabs))) continue;
 
     mkdirSync(folder, { recursive: true });
-    if (!existsSync(regular)) renderPdf(batch.code, false, regular);
-    if (!existsSync(withTabs)) renderPdf(batch.code, true, withTabs);
-    log(`Saved flyers for "${batch.name}" (${batch.code}) in Flyer Runs\\${name}`);
+    if (!existsSync(regular)) renderPdf(batch.code, false, regular, lessons);
+    if (!lessons && !existsSync(withTabs)) renderPdf(batch.code, true, withTabs, false);
+    log(`Saved flyers for "${batch.name}" (${batch.code}) in Flyer Runs\\${sub}`);
   }
 }
 

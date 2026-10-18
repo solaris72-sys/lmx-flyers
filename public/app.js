@@ -4,6 +4,12 @@
 
   var map, batchLayer, scanLayer, draftMarker;
   var draftPin = null;
+  // The tab being shown: woodworking flyers or private lessons flyers. batches and scans hold
+  // only that tab's; allBatches and allScans hold everything.
+  var kind = 'woodworking';
+  try { kind = localStorage.getItem('kind') || kind; } catch (e) {}
+  var allBatches = [];
+  var allScans = [];
   var batches = [];
   var scans = [];
 
@@ -56,9 +62,13 @@
     return scans.filter(function (s) { return s.code === code; });
   }
 
+  function kindOf(batch) {
+    return batch.kind || 'woodworking';
+  }
+
   function flyerLink(batch, tabs) {
     var scanUrl = location.origin + '/s/' + batch.code;
-    return 'flyer/?u=' + encodeURIComponent(scanUrl) + '&c=' + batch.code +
+    return (kindOf(batch) === 'lessons' ? 'lessons-flyer/' : 'flyer/') + '?u=' + encodeURIComponent(scanUrl) + '&c=' + batch.code +
       '&n=' + encodeURIComponent(batch.name) + (tabs ? '&tabs=1' : '');
   }
 
@@ -211,6 +221,7 @@
         postedOn: form.postedOn.value,
         flyers: form.flyers.value,
         notes: form.notes.value,
+        kind: kind,
         lat: draftPin ? draftPin.lat : null,
         lng: draftPin ? draftPin.lng : null
       }
@@ -248,7 +259,7 @@
         (b.notes ? '<div class="batch-meta">' + escapeHtml(b.notes) + '</div>' : '') +
         '<div class="batch-actions">' +
           '<a class="small" href="' + flyerLink(b) + '" target="_blank">Print flyer</a>' +
-          '<a class="small" href="' + flyerLink(b, true) + '" target="_blank">Print with tabs</a>' +
+          (kindOf(b) === 'woodworking' ? '<a class="small" href="' + flyerLink(b, true) + '" target="_blank">Print with tabs</a>' : '') +
           (b.lat != null ? '<a class="small" href="' + googleMapsLink(b.lat, b.lng) + '" target="_blank" rel="noopener">Google Maps</a>' : '') +
           '<button class="small" data-pin="' + escapeHtml(b.code) + '">' + (b.lat == null ? 'Set pin' : 'Move pin') + '</button>' +
           '<button class="small danger" data-delete="' + escapeHtml(b.code) + '">Delete</button>' +
@@ -304,14 +315,32 @@
       batches.length + ' batch' + (batches.length === 1 ? '' : 'es');
   }
 
+  function render() {
+    batches = allBatches.filter(function (b) { return kindOf(b) === kind; });
+    var codes = batches.map(function (b) { return b.code; });
+    scans = allScans.filter(function (s) { return codes.indexOf(s.code) !== -1; });
+    Array.prototype.forEach.call(document.querySelectorAll('#kind-tabs button'), function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-kind') === kind);
+    });
+    renderTotals();
+    renderBatches();
+    renderScans();
+    drawMap();
+  }
+
+  $('kind-tabs').addEventListener('click', function (e) {
+    var k = e.target.getAttribute('data-kind');
+    if (!k || k === kind) return;
+    kind = k;
+    try { localStorage.setItem('kind', kind); } catch (err) {}
+    render();
+  });
+
   function load() {
     Promise.all([api('batches'), api('scans')]).then(function (results) {
-      batches = results[0];
-      scans = results[1];
-      renderTotals();
-      renderBatches();
-      renderScans();
-      drawMap();
+      allBatches = results[0];
+      allScans = results[1];
+      render();
     }).catch(function () {});
   }
 

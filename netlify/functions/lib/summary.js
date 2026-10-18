@@ -90,3 +90,34 @@ export async function sendSummary({ force = false } = {}) {
   }
   return { sent: true, reason: subject };
 }
+
+// Sent the moment a flyer is scanned (the daily summary still goes out each morning)
+export async function sendScanAlert(batch, scan) {
+  const { RESEND_API_KEY, FROM_EMAIL, SUMMARY_EMAIL } = process.env;
+  if (!RESEND_API_KEY || !FROM_EMAIL || !SUMMARY_EMAIL) return;
+  const flyer = batch.kind === "lessons" ? "Private lessons flyer" : "Woodworking flyer";
+  const scans = await listScans({ code: batch.code });
+  const total = Math.max(scans.length, 1);
+  const subject = `${flyer} scanned: ${batch.name}`;
+  const line = `${timeLabel(scan.at)}, near ${place(scan)} (${scan.device}). ${total} scan${total === 1 ? "" : "s"} for this batch so far.`;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: FROM_EMAIL,
+      to: SUMMARY_EMAIL,
+      subject,
+      text: `${subject}
+
+${line}
+
+Dashboard: ${DASHBOARD_URL}`,
+      html:
+        `<div style="font-family:Georgia,serif;font-size:15px;color:#3D2009">` +
+        `<h2 style="font-weight:normal">${escapeHtml(subject)}</h2>` +
+        `<p>${escapeHtml(line)}</p>` +
+        `<p><a href="${DASHBOARD_URL}" style="color:#A0673A">Open the dashboard</a></p></div>`,
+    }),
+  });
+  if (!res.ok) console.error("scan alert: Resend error", res.status, await res.text());
+}

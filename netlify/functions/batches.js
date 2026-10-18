@@ -13,6 +13,9 @@ function newCode(existing) {
   return code;
 }
 
+// Which flyer a batch prints: the furniture flyer or the private lessons flyer
+const KINDS = ["woodworking", "lessons"];
+
 function num(value) {
   if (value === "" || value === null || value === undefined) return null;
   const n = Number(value);
@@ -43,6 +46,7 @@ export default async (req) => {
 
     const batch = {
       code: newCode(batches),
+      kind: KINDS.includes(body.kind) ? body.kind : "woodworking",
       name,
       postedOn: String(body.postedOn || ""),
       flyers: num(body.flyers),

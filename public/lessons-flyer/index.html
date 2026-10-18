@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Woodworking Lessons – Lamoureaux Furniture and Design</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 8.5in;
+    min-height: 11in;
+    background: #F5EFE0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #3D2009;
+  }
+
+  .flyer {
+    width: 8.5in;
+    min-height: 11in;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-bar { width: 100%; height: 14px; background: #7B4F2E; }
+  .top-bar-accent { width: 100%; height: 5px; background: #A0673A; }
+
+  .content-wrap {
+    flex: 1;
+    padding: 0 0.75in;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 0.14in 0 0.12in;
+  }
+  .logo-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .logo-wrap img {
+    width: 3.8in;
+    filter: invert(30%) sepia(40%) saturate(600%) hue-rotate(5deg) brightness(60%);
+  }
+  .header-rule {
+    width: 100%;
+    height: 0.5px;
+    background: #C49A6C;
+    margin-top: 0.12in;
+    opacity: 0.5;
+  }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 0.4in;
+    padding: 0.18in 0 0.16in;
+    align-items: center;
+    border-bottom: 0.5px solid rgba(196,154,108,0.4);
+  }
+  .hero-image img {
+    width: 100%;
+    height: 2.9in;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .headline {
+    font-family: 'Libre Caslon Display', Georgia, serif;
+    font-size: 52pt;
+    font-weight: 700;
+    line-height: 0.97;
+    color: #3D2009;
+    margin-bottom: 0.2in;
+  }
+  .tagline {
+    font-size: 13.5pt;
+    font-style: italic;
+    color: #7B4F2E;
+    line-height: 1.6;
+  }
+
+  /* Details — no boxes, just spaced text */
+  .details {
+    display: flex;
+    justify-content: center;
+    gap: 0.5in;
+    padding: 0.22in 0;
+    border-bottom: 0.5px solid rgba(196,154,108,0.4);
+  }
+  .detail-item { text-align: center; }
+  .detail-value {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 16pt;
+    font-weight: 700;
+    color: #3D2009;
+    display: block;
+  }
+  .detail-sub {
+    font-size: 10.5pt;
+    color: #A0673A;
+    font-style: italic;
+    display: block;
+    margin-top: 2px;
+  }
+  .detail-sep {
+    width: 0.5px;
+    background: rgba(196,154,108,0.5);
+    align-self: stretch;
+  }
+
+  /* Approach */
+  .approach {
+    padding: 0.16in 0 0.14in;
+    border-bottom: 0.5px solid rgba(196,154,108,0.4);
+    text-align: center;
+  }
+  .approach-headline {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 17pt;
+    font-weight: 700;
+    color: #3D2009;
+    margin-bottom: 0.1in;
+  }
+  .approach-body {
+    font-size: 12pt;
+    color: #7B4F2E;
+    line-height: 1.75;
+    max-width: 5.8in;
+    margin: 0 auto;
+  }
+
+  /* Sample Projects */
+  .projects {
+    padding: 0.16in 0;
+    border-bottom: 0.5px solid rgba(196,154,108,0.4);
+    text-align: center;
+  }
+  .projects-label {
+    font-size: 9pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #A0673A;
+    margin-bottom: 0.1in;
+  }
+  .projects-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+  .projects-item {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 13pt;
+    color: #3D2009;
+  }
+  .projects-sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #C49A6C;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Contact */
+  .contact {
+    padding: 0.3in 0;
+    border-bottom: 0.5px solid rgba(196,154,108,0.4);
+    text-align: center;
+  }
+  .cta-line {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 28pt;
+    font-style: italic;
+    color: #3D2009;
+    margin-bottom: 0.1in;
+  }
+  .cta-sub {
+    font-size: 16pt;
+    color: #7B4F2E;
+    font-style: italic;
+    margin-bottom: 0.18in;
+  }
+  .contact-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  .contact-item {
+    font-size: 15pt;
+    font-weight: 500;
+    color: #3D2009;
+  }
+  .contact-sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #C49A6C;
+  }
+
+  /* QR section */
+  .qr-section {
+    padding: 0.25in 0 0.2in;
+    flex: 1;
+    text-align: center;
+  }
+  .qr-intro {
+    font-size: 13pt;
+    letter-spacing: 0.22em;
+    color: #A0673A;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.15in;
+  }
+  .qr-grid {
+    display: flex;
+    justify-content: center;
+    gap: 0.55in;
+    align-items: flex-start;
+  }
+  .qr-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .qr-placeholder {
+    width: 1.2in;
+    height: 1.2in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-placeholder canvas,
+  .qr-placeholder img {
+    width: 1.2in !important;
+    height: 1.2in !important;
+  }
+  .qr-title {
+    font-size: 14pt;
+    font-weight: 500;
+    color: #3D2009;
+  }
+  .qr-url {
+    font-size: 12pt;
+    color: #A0673A;
+    font-style: italic;
+    margin-top: -3px;
+  }
+
+  .bottom-accent { height: 5px; background: #A0673A; }
+  .bottom-bar { height: 14px; background: #7B4F2E; }
+
+  @media print {
+    @page { size: 8.5in 11in; margin: 0; }
+    body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body, .flyer { min-height: 0; }
+    .flyer { height: 11in; overflow: hidden; }
+    .contact { padding: 0.24in 0; }
+    .qr-section { padding: 0.2in 0 0.14in; }
+  }
+</style>
+</head>
+<body>
+<div class="flyer">
+  <div class="top-bar"></div>
+  <div class="top-bar-accent"></div>
+
+  <div class="content-wrap">
+
+    <div class="header">
+      <div class="logo-wrap">
+        <img src="img/Logo_transparent.png" alt="Lamoureaux Furniture and Design">
+      </div>
+      <div class="header-rule"></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-image">
+        <img src="img/TL_DecorativeCabinet_26_002.jpg" alt="Taylor Lamoureaux with a finished decorative cabinet">
+      </div>
+      <div class="hero-text">
+        <div class="headline">Private Wood&shy;working Lessons</div>
+      </div>
+    </div>
+
+    <div class="details">
+      <div class="detail-item">
+        <span class="detail-value">All levels welcome</span>
+      </div>
+      <div class="detail-sep"></div>
+      <div class="detail-item">
+        <span class="detail-value">Accepting individuals and small groups</span>
+      </div>
+      <div class="detail-sep"></div>
+      <div class="detail-item">
+        <span class="detail-value">In shop lessons near Point Richmond</span>
+      </div>
+    </div>
+
+    <div class="projects">
+      <div class="projects-label">Sample Projects</div>
+      <div class="projects-list">
+        <span class="projects-item">Picture Frame</span>
+        <span class="projects-sep"></span>
+        <span class="projects-item">Decorative Box</span>
+        <span class="projects-sep"></span>
+        <span class="projects-item">Saw Horses</span>
+        <span class="projects-sep"></span>
+        <span class="projects-item">Kumiko Panels</span>
+        <span class="projects-sep"></span>
+        <span class="projects-item">Hand Plane</span>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="cta-line">Reach out to get started</div>
+      <div class="cta-sub">Describe a project you're interested in building or a skill you'd like to learn</div>
+      <div class="contact-details">
+        <span class="contact-item">(916) 996-1697</span>
+        <div class="contact-sep"></div>
+        <span class="contact-item">t.lamoureaux@proton.me</span>
+      </div>
+    </div>
+
+    <div class="qr-section">
+      <span class="qr-intro">Learn more</span>
+      <div class="qr-grid">
+
+        <div class="qr-item">
+          <div class="qr-placeholder" id="qr-lessons"></div>
+          <div class="qr-title">Private Lessons</div>
+          <div class="qr-url">lmxfurniture.com/lessons</div>
+        </div>
+
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-accent"></div>
+  <div class="bottom-bar"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // ?u=<url to encode>&c=<batch code>&n=<batch name>. The tracking app fills these in per batch.
+  var params = new URLSearchParams(location.search);
+  var opts = { width: 115, height: 115, colorDark: '#3D2009', colorLight: '#F5EFE0' };
+  new QRCode(document.getElementById('qr-lessons'), Object.assign({}, opts, { text: params.get('u') || 'https://lmxfurniture.com/lessons.html' }));
+  if (params.get('n')) document.title = params.get('n');
+</script>
+</body>
+</html>
