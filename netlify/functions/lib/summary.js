@@ -1,6 +1,7 @@
 import { listBatches, listScans } from "./store.js";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const KIND_LABELS = { woodworking: "Woodworking", lessons: "Private Lessons" };
 const DASHBOARD_URL = "https://lmxflyers.netlify.app/";
 
 function escapeHtml(s) {
@@ -20,7 +21,7 @@ function timeLabel(iso) {
   });
 }
 
-// Emails the last day's scans. Skips days with none unless `force` is set (the dashboard's
+// Emails the last week's scans for every flyer, each batch labeled with its tab. Skips weeks with none unless `force` is set (the dashboard's
 // "email me now" button), in which case it sends a short "no scans" note instead.
 // Returns { sent, reason } so callers can report what happened.
 export async function sendSummary({ force = false } = {}) {
@@ -29,11 +30,11 @@ export async function sendSummary({ force = false } = {}) {
     return { sent: false, reason: "Email isn't set up (RESEND_API_KEY, FROM_EMAIL or SUMMARY_EMAIL missing)" };
   }
 
-  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const since = new Date(Date.now() - WEEK_MS).toISOString();
   const [batches, allScans] = await Promise.all([listBatches(), listScans()]);
   const recent = allScans.filter((s) => s.at >= since);
   if (!recent.length && !force) {
-    return { sent: false, reason: "No scans in the last 24 hours" };
+    return { sent: false, reason: "No scans in the last 7 days" };
   }
 
   const byCode = new Map();
@@ -45,7 +46,8 @@ export async function sendSummary({ force = false } = {}) {
   const sections = [...byCode.entries()].map(([code, scans]) => {
     const batch = batches.find((b) => b.code === code);
     const total = allScans.filter((s) => s.code === code).length;
-    const title = `${batch ? batch.name : "Deleted batch"} (${code})`;
+    const tab = batch ? KIND_LABELS[batch.kind] || KIND_LABELS.woodworking : "";
+    const title = `${tab ? tab + ": " : ""}${batch ? batch.name : "Deleted batch"} (${code})`;
     return {
       text:
         `${title}: ${scans.length} new, ${total} all time\n` +
@@ -60,8 +62,8 @@ export async function sendSummary({ force = false } = {}) {
   });
 
   const subject = recent.length
-    ? `Flyer scans: ${recent.length} in the last day`
-    : "Flyer scans: none in the last day";
+    ? `Flyer scans: ${recent.length} this week`
+    : "Flyer scans: none this week";
   if (!sections.length) {
     sections.push({
       text: `${allScans.length} scans all time across ${batches.length} batches.`,
@@ -91,33 +93,3 @@ export async function sendSummary({ force = false } = {}) {
   return { sent: true, reason: subject };
 }
 
-// Sent the moment a flyer is scanned (the daily summary still goes out each morning)
-export async function sendScanAlert(batch, scan) {
-  const { RESEND_API_KEY, FROM_EMAIL, SUMMARY_EMAIL } = process.env;
-  if (!RESEND_API_KEY || !FROM_EMAIL || !SUMMARY_EMAIL) return;
-  const flyer = batch.kind === "lessons" ? "Private lessons flyer" : "Woodworking flyer";
-  const scans = await listScans({ code: batch.code });
-  const total = Math.max(scans.length, 1);
-  const subject = `${flyer} scanned: ${batch.name}`;
-  const line = `${timeLabel(scan.at)}, near ${place(scan)} (${scan.device}). ${total} scan${total === 1 ? "" : "s"} for this batch so far.`;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      from: FROM_EMAIL,
-      to: SUMMARY_EMAIL,
-      subject,
-      text: `${subject}
-
-${line}
-
-Dashboard: ${DASHBOARD_URL}`,
-      html:
-        `<div style="font-family:Georgia,serif;font-size:15px;color:#3D2009">` +
-        `<h2 style="font-weight:normal">${escapeHtml(subject)}</h2>` +
-        `<p>${escapeHtml(line)}</p>` +
-        `<p><a href="${DASHBOARD_URL}" style="color:#A0673A">Open the dashboard</a></p></div>`,
-    }),
-  });
-  if (!res.ok) console.error("scan alert: Resend error", res.status, await res.text());
-}

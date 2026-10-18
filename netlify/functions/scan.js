@@ -1,5 +1,4 @@
 import { listBatches, recordScan } from "./lib/store.js";
-import { sendScanAlert } from "./lib/summary.js";
 
 const DESTINATIONS = {
   woodworking: "https://lmxfurniture.com/",
@@ -42,10 +41,6 @@ export default async (req, context) => {
         device: deviceOf(ua),
       };
       await recordScan(scan);
-      // Email right away; finishes after the visitor has been redirected
-      const alert = sendScanAlert(batch, scan).catch((err) => console.error("scan alert failed", err));
-      if (context.waitUntil) context.waitUntil(alert);
-      else await alert;
     }
   } catch (err) {
     // Never let a logging problem stop the redirect
