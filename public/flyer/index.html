@@ -213,21 +213,26 @@
 
   /* ---------- Pull-tab version (?tabs=1) ---------- */
   .tabs { display: none; }
-  body.with-tabs .sheet { padding-bottom: 0; }
-  body.with-tabs .content { height: 8.55in; margin-bottom: 0.2in; }
-  body.with-tabs .photos { grid-template-rows: 1.806in 1.806in; }
-  body.with-tabs .makes { font-size: 19pt; line-height: 1.35; }
-  body.with-tabs .footer { padding-top: 0.14in; }
-  body.with-tabs .cta { font-size: 21pt; }
-  body.with-tabs .qr { width: 1.05in; height: 1.05in; }
-  body.with-tabs .lockup-name { font-size: 42pt; }
-  body.with-tabs .contact-phone { font-size: 26pt; }
-  body.with-tabs .header-rule { height: 0.95in; }
-  body.with-tabs .tagline { font-size: 27pt; }
+  /* 3in tabs: top margin trimmed and spacing tightened; photos stay close to full size */
+  body.with-tabs .sheet { padding-top: 0.35in; padding-bottom: 0; }
+  body.with-tabs .content { height: 7.5in; margin-bottom: 0.15in; }
+  body.with-tabs .photos { grid-template-rows: 1.75in 1.75in; }
+  body.with-tabs .makes { font-size: 17pt; line-height: 1.3; }
+  body.with-tabs .footer { padding-top: 0.1in; }
+  body.with-tabs .cta { font-size: 20pt; }
+  body.with-tabs .cta-sub { margin-top: 0.05in; }
+  body.with-tabs .qr { width: 0.95in; height: 0.95in; }
+  body.with-tabs .qr-label { margin-top: 0.03in; }
+  body.with-tabs .lockup-name { font-size: 38pt; }
+  body.with-tabs .lockup-rule { margin: 0.06in auto 0.05in; }
+  body.with-tabs .contact-phone { font-size: 25pt; margin-bottom: 0.04in; }
+  body.with-tabs .contact-line { line-height: 1.45; }
+  body.with-tabs .header-rule { height: 0.8in; }
+  body.with-tabs .tagline { font-size: 27pt; margin: 0; }
   body.with-tabs .tabs {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    height: 1.75in;
+    height: 3in;
     border-top: 0.75pt dashed var(--mid-brown);
     margin: 0 -0.5in;
     padding: 0 0.5in;
@@ -247,19 +252,19 @@
   }
   .tab-name {
     font-family: 'Libre Caslon Display', serif;
-    font-size: 10.5pt;
+    font-size: 14pt;
     line-height: 1.15;
     color: var(--dark-brown);
   }
-  .tab-name-sub { font-size: 8.5pt; }
+  .tab-name-sub { font-size: 11pt; }
   .tab-phone {
     font-family: 'Libre Caslon Display', serif;
-    font-size: 11pt;
+    font-size: 14pt;
     color: var(--dark-brown);
   }
   .tab-url {
     font-family: 'Spectral', serif;
-    font-size: 8.5pt;
+    font-size: 11pt;
     color: var(--accent);
   }
 </style>
@@ -281,7 +286,7 @@
         <div class="header-rule"></div>
         <div class="contact">
           <div class="contact-phone">916-996-1697</div>
-          <div class="contact-line">t.lamoureaux@proton.me</div>
+          <div class="contact-line">lmx_furniture@proton.me</div>
           <div class="contact-line">lmxfurniture.com</div>
         </div>
       </header>
