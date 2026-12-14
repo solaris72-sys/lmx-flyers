@@ -134,6 +134,17 @@
     margin: 0.06in 0 0.1in;
   }
 
+  /* Two halves of the tagline, split by a thin gold rule */
+  .tagline { font-size: 21pt; white-space: nowrap; }
+  .tagline-bar {
+    display: inline-block;
+    width: 1pt;
+    height: 0.95em;
+    background: var(--gold);
+    margin: 0 0.18in;
+    vertical-align: -0.12em;
+  }
+
   /* ---------- Photos ---------- */
   .photos {
     display: grid;
@@ -228,7 +239,7 @@
   body.with-tabs .contact-phone { font-size: 25pt; margin-bottom: 0.04in; }
   body.with-tabs .contact-line { line-height: 1.45; }
   body.with-tabs .header-rule { height: 0.8in; }
-  body.with-tabs .tagline { font-size: 27pt; margin: 0; }
+  body.with-tabs .tagline { font-size: 20pt; margin: 0; }
   body.with-tabs .tabs {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
@@ -291,7 +302,7 @@
         </div>
       </header>
 
-      <h1 class="tagline">Bespoke Furniture</h1>
+      <h1 class="tagline">Bespoke Furniture<span class="tagline-bar"></span>Custom Woodworking, Matting &amp; Framing</h1>
 
       <section class="photos">
         <img src="img/kumiko.jpg" alt="Kumiko cabinet corner with brass hinge" style="object-position: 50% 38%">
