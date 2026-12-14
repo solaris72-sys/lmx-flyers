@@ -246,11 +246,12 @@
     white-space: nowrap;
   }
   .tab-name {
-    font-family: 'Pinyon Script', cursive;
-    font-size: 15pt;
-    line-height: 1.1;
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 10.5pt;
+    line-height: 1.15;
     color: var(--dark-brown);
   }
+  .tab-name-sub { font-size: 8.5pt; }
   .tab-phone {
     font-family: 'Libre Caslon Display', serif;
     font-size: 11pt;
@@ -350,7 +351,7 @@
     const bars = document.querySelectorAll('.bar');
     bars[bars.length - 1].style.display = 'none';
     const tab = '<div class="tab"><div class="tab-text">' +
-      '<div class="tab-name">Lamoureaux</div>' +
+      '<div class="tab-name">Lamoureaux<br><span class="tab-name-sub">Furniture and Design</span></div>' +
       '<div class="tab-phone">916-996-1697</div>' +
       '<div class="tab-url">lmxfurniture.com</div>' +
       '</div></div>';
