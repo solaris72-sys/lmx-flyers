@@ -1,41 +1,42 @@
 import { createSessionCookieValue, buildSessionCookie } from "./lib/auth.js";
+import { startTry, clearTries, samePassword } from "./lib/login-guard.js";
 
-export default async (req) => {
+const reply = (status, body, headers = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+const lockedMessage = (minutes) => `Too many wrong passwords. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+
+export default async (req, context) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
   }
 
   const appPassword = process.env.APP_PASSWORD;
-  if (!appPassword) {
-    return new Response(JSON.stringify({ error: "Server is not configured (APP_PASSWORD missing)" }), {
-      status: 500,
-      headers: { "content-type": "application/json" },
-    });
-  }
+  if (!appPassword) return reply(500, { error: "Server is not configured (APP_PASSWORD missing)" });
 
   let body;
   try {
     body = await req.json();
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid request" }), {
-      status: 400,
-      headers: { "content-type": "application/json" },
-    });
+    return reply(400, { error: "Invalid request" });
+  }
+  if (typeof body?.password !== "string") return reply(400, { error: "Invalid request" });
+
+  // If the count can't be read, nobody gets to guess
+  let attempt;
+  try {
+    attempt = await startTry(req, context);
+  } catch (err) {
+    console.error("login guard:", err);
+    return reply(503, { error: "Sign-in isn't available right now. Try again in a minute." });
+  }
+  if (attempt.locked) return reply(429, { error: lockedMessage(attempt.minutes) }, { "retry-after": String(attempt.minutes * 60) });
+
+  if (!samePassword(body.password, appPassword)) {
+    if (attempt.left === 0) return reply(429, { error: lockedMessage(60) }, { "retry-after": "3600" });
+    return reply(401, { error: "Incorrect password", left: attempt.left });
   }
 
-  if (typeof body.password !== "string" || body.password !== appPassword) {
-    return new Response(JSON.stringify({ error: "Incorrect password" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
-  }
-
-  const cookie = buildSessionCookie(createSessionCookieValue());
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: {
-      "content-type": "application/json",
-      "set-cookie": cookie,
-    },
-  });
+  await clearTries(req, context).catch((err) => console.error("login guard:", err));
+  return reply(200, { ok: true }, { "set-cookie": buildSessionCookie(createSessionCookieValue()) });
 };
