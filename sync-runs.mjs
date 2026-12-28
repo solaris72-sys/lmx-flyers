@@ -4,7 +4,7 @@
 // Private lessons batches go in Flyer Runs/Private Lessons/<batch name>/, with no tabs version.
 // Batches that already have a folder are skipped. Run by hand with `node sync-runs.mjs`,
 // or every few minutes by the "LMX Flyer Runs" scheduled task (see install-sync-task.ps1).
-// Needs TRACKER_PASSWORD in .env (the dashboard password).
+// Needs FLYER_SYNC_KEY in .env, the same as in the tracker's Netlify settings. It can only read the batch list.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,6 @@ const SITE = "https://lmxflyers.netlify.app";
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const RUNS_DIR = join(ROOT, "Flyer Runs");
-const COOKIE_FILE = join(ROOT, ".netlify", "tracker-session.txt");
 const LOG_FILE = join(RUNS_DIR, "sync-log.txt");
 
 function log(message) {
@@ -41,30 +40,11 @@ function safeName(name) {
   return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").trim() || "Untitled";
 }
 
-async function login(password) {
-  const res = await fetch(`${SITE}/api/auth-login`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password }),
-  });
-  if (!res.ok) throw new Error(`Login failed (${res.status}). Check TRACKER_PASSWORD in .env`);
-  const cookie = (res.headers.get("set-cookie") || "").split(";")[0];
-  mkdirSync(dirname(COOKIE_FILE), { recursive: true });
-  writeFileSync(COOKIE_FILE, cookie);
-  return cookie;
-}
-
-// Reuses the saved 30-day session so most runs are a single request
-async function getBatches(password) {
-  let cookie = existsSync(COOKIE_FILE) ? readFileSync(COOKIE_FILE, "utf8").trim() : "";
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (!cookie) cookie = await login(password);
-    const res = await fetch(`${SITE}/api/batches`, { headers: { cookie } });
-    if (res.status === 401) { cookie = ""; continue; }
-    if (!res.ok) throw new Error(`Couldn't load batches (${res.status})`);
-    return res.json();
-  }
-  throw new Error("Couldn't log in to the tracker");
+async function getBatches(key) {
+  const res = await fetch(`${SITE}/api/batches`, { headers: { "x-sync-key": key } });
+  if (res.status === 401) throw new Error("The tracker didn't accept FLYER_SYNC_KEY in .env");
+  if (!res.ok) throw new Error(`Couldn't load batches (${res.status})`);
+  return res.json();
 }
 
 function renderPdf(code, tabs, outFile, lessons) {
@@ -83,10 +63,10 @@ function renderPdf(code, tabs, outFile, lessons) {
 }
 
 async function main() {
-  const password = readEnv().TRACKER_PASSWORD;
-  if (!password) throw new Error("Add TRACKER_PASSWORD=<dashboard password> to .env");
+  const key = readEnv().FLYER_SYNC_KEY;
+  if (!key) throw new Error("Add FLYER_SYNC_KEY to .env");
 
-  const batches = await getBatches(password);
+  const batches = await getBatches(key);
   const names = new Map();
   for (const b of batches) names.set(safeName(b.name), (names.get(safeName(b.name)) || 0) + 1);
 

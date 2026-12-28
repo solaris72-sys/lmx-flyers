@@ -11,6 +11,10 @@ export default async (req, context) => {
     return new Response("Method not allowed", { status: 405 });
   }
 
+  // Sign-in goes through LMX Home now. If LMX Home is ever down for long, setting PASSWORD_SIGN_IN to "on"
+  // in Netlify and redeploying lets this app's own password work again.
+  if (process.env.PASSWORD_SIGN_IN !== "on") return reply(410, { error: "Sign in through LMX Home." });
+
   const appPassword = process.env.APP_PASSWORD;
   if (!appPassword) return reply(500, { error: "Server is not configured (APP_PASSWORD missing)" });
 

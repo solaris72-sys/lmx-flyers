@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { requireAuth } from "./lib/auth.js";
 import { listBatches, saveBatches, deleteScans } from "./lib/store.js";
 import { json } from "./lib/http.js";
@@ -30,8 +31,15 @@ async function readBody(req) {
   }
 }
 
+function hasSyncKey(req) {
+  const expected = process.env.FLYER_SYNC_KEY || "";
+  const digest = (s) => crypto.createHash("sha256").update(s).digest();
+  return expected.length >= 32 && crypto.timingSafeEqual(digest(req.headers.get("x-sync-key") || ""), digest(expected));
+}
+
 export default async (req) => {
-  const unauthorized = requireAuth(req);
+  // The laptop's flyer script (sync-runs.mjs) has its own key, which can only read this list
+  const unauthorized = req.method === "GET" && hasSyncKey(req) ? null : requireAuth(req);
   if (unauthorized) return unauthorized;
 
   const batches = await listBatches();
