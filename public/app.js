@@ -76,7 +76,7 @@
   function showLogin() {
     $('app').hidden = true;
     $('login').hidden = false;
-    $('password').focus();
+    $('home-login').focus();
   }
 
   function showApp() {
@@ -86,19 +86,10 @@
     load();
   }
 
-  $('login-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    $('login-error').textContent = '';
-    api('auth-login', { method: 'POST', body: { password: $('password').value } })
-      .then(showApp)
-      .catch(function (err) {
-        if (err.message !== 'Unauthorized') $('login-error').textContent = err.message;
-        else $('login-error').textContent = 'Incorrect password';
-      });
-  });
+  HomeLogin.button($('home-login'), showApp);
 
   $('logout').addEventListener('click', function () {
-    api('auth-logout', { method: 'POST' }).catch(function () {}).then(showLogin);
+    api('auth-logout', { method: 'POST' }).catch(function () {}).then(function () { HomeLogin.signedOut(); showLogin(); });
   });
 
   $('send-summary').addEventListener('click', function () {
@@ -345,7 +336,5 @@
   }
 
   // ---------- Start ----------
-  fetch('/api/auth-check').then(function (res) {
-    if (res.ok) showApp(); else showLogin();
-  }).catch(showLogin);
+  HomeLogin.check().then(showApp, showLogin);
 })();
